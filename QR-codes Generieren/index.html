@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR- & Barcode Generator</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: none;
+        }
+        button {
+            cursor: pointer;
+            background-color: #1f1f1f;
+            color: #fff;
+        }
+        #output {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas, svg {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>QR- & Barcode Generator</h1>
+    <input type="text" id="textInput" placeholder="Text oder Link eingeben">
+    <div>
+        <button onclick="generateQRCode()">QR-Code erstellen</button>
+        <button onclick="generateBarcode()">Barcode erstellen</button>
+    </div>
+    <div id="output"></div>
+
+    <!-- QRCode.js Bibliothek -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- JsBarcode Bibliothek -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <script>
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        function generateQRCode() {
+            clearOutput();
+            const text = document.getElementById('textInput').value;
+            if(!text) return alert("Bitte Text oder Link eingeben!");
+            
+            const qrDiv = document.createElement('div');
+            new QRCode(qrDiv, {
+                text: text,
+                width: 200,
+                height: 200
+            });
+            document.getElementById('output').appendChild(qrDiv);
+
+            // Download Button
+            setTimeout(() => {
+                const qrImg = qrDiv.querySelector('img');
+                if(qrImg){
+                    const downloadBtn = document.createElement('button');
+                    downloadBtn.textContent = "QR-Code herunterladen";
+                    downloadBtn.onclick = () => {
+                        const link = document.createElement('a');
+                        link.href = qrImg.src;
+                        link.download = 'qrcode.png';
+                        link.click();
+                    };
+                    document.getElementById('output').appendChild(downloadBtn);
+                }
+            }, 100);
+        }
+
+        function generateBarcode() {
+            clearOutput();
+            const text = document.getElementById('textInput').value;
+            if(!text) return alert("Bitte Text oder Zahlen eingeben!");
+            
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            JsBarcode(svg, text, {format: "CODE128", displayValue: true, lineColor: "#fff", width:2, height:100});
+            document.getElementById('output').appendChild(svg);
+
+            // Download Button
+            const downloadBtn = document.createElement('button');
+            downloadBtn.textContent = "Barcode herunterladen";
+            downloadBtn.onclick = () => {
+                const serializer = new XMLSerializer();
+                const source = serializer.serializeToString(svg);
+                const blob = new Blob([source], {type: "image/svg+xml"});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'barcode.svg';
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+            document.getElementById('output').appendChild(downloadBtn);
+        }
+    </script>
+</body>
+</html>
